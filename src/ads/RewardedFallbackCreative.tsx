@@ -27,6 +27,14 @@ function formatUsdEquivalent(priceArs: number): string {
   return `≈US$${usd.toFixed(2)}`;
 }
 
+// Para en/pt (fuera de Argentina) el precio grande pasa a ser el
+// equivalente en USD, sin la bandera 🇦🇷 — mismo criterio que
+// AdSlotAvailableBanner.tsx (ver el comentario ahí para el detalle de por
+// qué con decimales y no redondeado a dólar entero).
+function usdPrimaryDigits(priceArs: number): string {
+  return (priceArs / USD_RATE_ARS).toFixed(2);
+}
+
 interface RewardedFallbackCreativeProps {
   // 3500 = tier "rewarded" (ver adFormats.ts) — es el único formato que
   // compite por este slot, así que no hace falta parametrizarlo desde
@@ -38,7 +46,8 @@ interface RewardedFallbackCreativeProps {
 
 export default function RewardedFallbackCreative({ weeklyPrice = 3500, locale }: RewardedFallbackCreativeProps) {
   const copy = getAdFallbackCopy(locale);
-  const priceTiles = ["$", ...String(weeklyPrice).split("")];
+  const isArs = locale === undefined || locale === "es";
+  const priceTiles = isArs ? ["$", ...String(weeklyPrice).split("")] : ["$", ...usdPrimaryDigits(weeklyPrice).split("")];
   const accentColor = "#e74c3c";
   const inkColor = "#3a1512";
   const paper = "#fff8f3";
@@ -70,9 +79,11 @@ export default function RewardedFallbackCreative({ weeklyPrice = 3500, locale }:
       </Box>
 
       <Box sx={{ display: "flex", alignItems: "center", gap: "4px" }}>
-        <Box component="span" sx={{ fontSize: 14 }}>
-          🇦🇷
-        </Box>
+        {isArs && (
+          <Box component="span" sx={{ fontSize: 14 }}>
+            🇦🇷
+          </Box>
+        )}
         {priceTiles.map((ch, i) => (
           <Box
             key={i}
@@ -96,9 +107,11 @@ export default function RewardedFallbackCreative({ weeklyPrice = 3500, locale }:
       <Box component="span" sx={{ fontSize: 12, fontWeight: 800, color: accentColor }}>
         {copy.perWeek}
       </Box>
-      <Box component="span" sx={{ fontSize: 10, fontWeight: 700, color: `${inkColor}80` }}>
-        {formatUsdEquivalent(weeklyPrice)}
-      </Box>
+      {isArs && (
+        <Box component="span" sx={{ fontSize: 10, fontWeight: 700, color: `${inkColor}80` }}>
+          {formatUsdEquivalent(weeklyPrice)}
+        </Box>
+      )}
 
       <Box sx={{ fontSize: 17, fontWeight: 900, color: inkColor, mt: 1 }}>{copy.uploadIn2Min}</Box>
 

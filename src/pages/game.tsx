@@ -360,6 +360,19 @@ const Game: React.FC = () => {
       return;
     }
 
+    // Guarda contra un Enter que cae justo en el instante en que el
+    // autoenvío (al completar las casillas) ya avanzó a la pista
+    // siguiente, pero el array de respuesta todavía no se reseteó para
+    // esa pista nueva (el reset vive en un useEffect, que corre después
+    // del commit que cambia currentIndex). Sin este chequeo de largo, ese
+    // array viejo — lleno, pero de OTRA palabra — pasaba igual el chequeo
+    // de "sin casillas vacías" de abajo y se enviaba como respuesta de la
+    // pista nueva, marcándola mal sin que el jugador la haya visto
+    // siquiera (reporte real: "así perdí la E").
+    if (chars.length !== normalizeKeyUpper(currentEntry.word).length) {
+      return;
+    }
+
     if (chars.some((char) => char.length === 0)) {
       return;
     }
@@ -1010,7 +1023,7 @@ const Game: React.FC = () => {
                 type="button"
                 onClick={() => handleShareResult("whatsapp")}
                 disabled={sharingResult}
-                aria-label="Compartir por WhatsApp"
+                aria-label={t.shareWhatsappLabel}
                 sx={{
                   display: "grid",
                   placeItems: "center",
@@ -1035,7 +1048,7 @@ const Game: React.FC = () => {
                 type="button"
                 onClick={() => handleShareResult("facebook")}
                 disabled={sharingResult}
-                aria-label="Compartir por Facebook"
+                aria-label={t.shareFacebookLabel}
                 sx={{
                   display: "grid",
                   placeItems: "center",

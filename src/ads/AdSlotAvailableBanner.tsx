@@ -22,6 +22,18 @@ function formatUsdEquivalent(priceArs: number): string {
   return `≈US$${usd.toFixed(2)}`;
 }
 
+// Para en/pt (visitantes fuera de Argentina) el precio en ARS deja de ser
+// el número grande: pasa a serlo el equivalente en USD, sin la bandera 🇦🇷
+// — mostrarles "$1000 por semana" sin aclarar moneda se leía como un
+// precio carísimo (reporte real: "queda raro"), y el aclaratorio chico de
+// abajo no alcanzaba porque el número GRANDE seguía siendo el de pesos.
+// Con decimales (no redondeado a dólar entero): redondear colapsaba los
+// tiers $1000/$2000 ARS en el mismo "$1/semana", perdiendo la diferencia
+// entre el banner simple y el doble.
+function usdPrimaryDigits(priceArs: number): string {
+  return (priceArs / USD_RATE_ARS).toFixed(2);
+}
+
 // El ?lang= precarga el idioma objetivo de la campaña en el alta del
 // anunciante (ver Login.tsx/Dashboard.tsx en boludeando-ads).
 function signupUrl(locale: string | undefined): string {
@@ -83,10 +95,14 @@ export default function AdSlotAvailableBanner({
   inkColor = "#3a1512",
 }: AdSlotAvailableBannerProps) {
   const copy = getAdFallbackCopy(locale);
-  const priceTiles = ["$", ...String(weeklyPrice).split("")];
+  // Mismo default que getAdFallbackCopy: cualquier locale que no sea "es"
+  // (incluido undefined) ve el precio en USD, no en ARS+bandera.
+  const isArs = locale === undefined || locale === "es";
+  const priceTiles = isArs ? ["$", ...String(weeklyPrice).split("")] : ["$", ...usdPrimaryDigits(weeklyPrice).split("")];
+  const priceLabel = isArs ? `$${weeklyPrice}` : `$${usdPrimaryDigits(weeklyPrice)}`;
   const { index, exitingIndex } = useRotatingLine(copy.rotatingLines.length);
   const paper = "#fff8f3";
-  const ariaLabel = copy.ariaLabel(weeklyPrice);
+  const ariaLabel = copy.ariaLabel(priceLabel);
 
   if (double) {
     // Layout vertical en 3 filas (kicker / texto rotativo a 2 líneas /
@@ -167,9 +183,11 @@ export default function AdSlotAvailableBanner({
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Box component="span" sx={{ fontSize: 16 }}>
-                🇦🇷
-              </Box>
+              {isArs && (
+                <Box component="span" sx={{ fontSize: 16 }}>
+                  🇦🇷
+                </Box>
+              )}
               <Box sx={{ display: "flex", gap: "3px" }}>
                 {priceTiles.map((ch, i) => (
                   <Box
@@ -195,9 +213,11 @@ export default function AdSlotAvailableBanner({
                 {copy.perWeek}
               </Box>
             </Box>
-            <Box component="span" sx={{ fontSize: 10, fontWeight: 700, color: `${inkColor}80` }}>
-              {formatUsdEquivalent(weeklyPrice)}
-            </Box>
+            {isArs && (
+              <Box component="span" sx={{ fontSize: 10, fontWeight: 700, color: `${inkColor}80` }}>
+                {formatUsdEquivalent(weeklyPrice)}
+              </Box>
+            )}
           </Box>
 
           <Box
@@ -305,9 +325,11 @@ export default function AdSlotAvailableBanner({
 
       <Box sx={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 0.5 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: "3px" }}>
-          <Box component="span" sx={{ fontSize: 12 }}>
-            🇦🇷
-          </Box>
+          {isArs && (
+            <Box component="span" sx={{ fontSize: 12 }}>
+              🇦🇷
+            </Box>
+          )}
           {priceTiles.map((ch, i) => (
             <Box
               key={i}
@@ -331,9 +353,11 @@ export default function AdSlotAvailableBanner({
         <Box component="span" sx={{ fontSize: 11, fontWeight: 800, color: accentColor }}>
           {copy.perWeek}
         </Box>
-        <Box component="span" sx={{ fontSize: 9, fontWeight: 700, color: `${inkColor}80`, whiteSpace: "nowrap" }}>
-          {formatUsdEquivalent(weeklyPrice)}
-        </Box>
+        {isArs && (
+          <Box component="span" sx={{ fontSize: 9, fontWeight: 700, color: `${inkColor}80`, whiteSpace: "nowrap" }}>
+            {formatUsdEquivalent(weeklyPrice)}
+          </Box>
+        )}
       </Box>
 
       <Box

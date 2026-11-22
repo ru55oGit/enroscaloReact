@@ -16,12 +16,19 @@ const HUB_URL = "https://www.boludeando.com";
 interface ShareCopy {
   label: string;
   shareText: string;
+  whatsappLabel: string;
+  facebookLabel: string;
 }
 
+// whatsappLabel/facebookLabel son el aria-label de cada botón — antes
+// quedaban hardcodeados en español sin importar el idioma (reporte real,
+// versión en inglés: "Compartir por WhatsApp"/"Compartir por Facebook"),
+// invisibles en pantalla pero igual leídos por lectores de pantalla y
+// rastreados por Google, afectando la calidad del sitio para el anuncio.
 const COPY: Record<string, ShareCopy> = {
-  es: { label: "Compartí Boludeando", shareText: "Boludeando — Juegos mentales en vez de scroll infinito" },
-  en: { label: "Share Boludeando", shareText: "Boludeando — Mental games instead of infinite scroll" },
-  pt: { label: "Compartilhe o Boludeando", shareText: "Boludeando — Jogos mentais em vez de scroll infinito" },
+  es: { label: "Compartí Boludeando", shareText: "Boludeando — Juegos mentales en vez de scroll infinito", whatsappLabel: "Compartir por WhatsApp", facebookLabel: "Compartir por Facebook" },
+  en: { label: "Share Boludeando", shareText: "Boludeando — Mental games instead of infinite scroll", whatsappLabel: "Share via WhatsApp", facebookLabel: "Share via Facebook" },
+  pt: { label: "Compartilhe o Boludeando", shareText: "Boludeando — Jogos mentais em vez de scroll infinito", whatsappLabel: "Compartilhar pelo WhatsApp", facebookLabel: "Compartilhar pelo Facebook" },
 };
 
 function getCopy(locale: string | undefined): ShareCopy {
@@ -52,7 +59,7 @@ export default function ShareButtons({ locale }: ShareButtonsProps) {
           href={whatsappShareUrl(copy.shareText)}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Compartir por WhatsApp"
+          aria-label={copy.whatsappLabel}
           onClick={() => track("share", { method: "whatsapp" })}
           sx={{
             display: "grid",
@@ -76,7 +83,7 @@ export default function ShareButtons({ locale }: ShareButtonsProps) {
           href={facebookShareUrl()}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Compartir por Facebook"
+          aria-label={copy.facebookLabel}
           onClick={() => track("share", { method: "facebook" })}
           sx={{
             display: "grid",

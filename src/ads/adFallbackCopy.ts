@@ -7,7 +7,13 @@ export interface AdFallbackCopy {
   kicker: string;
   rotatingLines: string[];
   perWeek: string;
-  ariaLabel: (weeklyPrice: number) => string;
+  // Recibe el precio YA formateado con su signo/moneda (ej. "$1000" en
+  // ARS para es, "$0.65" en USD para en/pt — ver AdSlotAvailableBanner),
+  // no un número crudo: antes este texto siempre decía "$1000" sin
+  // importar el idioma, aunque la tile grande mostrada al lado ya fuera en
+  // dólares — quedaba mal hasta en el aria-label, invisible en pantalla
+  // pero igual leído por lectores de pantalla y rastreado por Google.
+  ariaLabel: (priceLabel: string) => string;
   uploadIn2Min: string;
   wantToAdvertise: string;
 }
@@ -22,7 +28,7 @@ const es: AdFallbackCopy = {
     "Anunciá en Boludeando",
   ],
   perWeek: "por semana",
-  ariaLabel: (weeklyPrice) => `Anunciá en este espacio por $${weeklyPrice} la semana`,
+  ariaLabel: (priceLabel) => `Anunciá en este espacio por ${priceLabel} la semana`,
   uploadIn2Min: "Cargás tu aviso en 2 minutos",
   wantToAdvertise: "Quiero anunciar",
 };
@@ -37,7 +43,7 @@ const en: AdFallbackCopy = {
     "Advertise on Boludeando",
   ],
   perWeek: "per week",
-  ariaLabel: (weeklyPrice) => `Advertise in this spot for $${weeklyPrice} a week`,
+  ariaLabel: (priceLabel) => `Advertise in this spot for ${priceLabel} a week`,
   uploadIn2Min: "Upload your ad in 2 minutes",
   wantToAdvertise: "I want to advertise",
 };
@@ -52,7 +58,7 @@ const pt: AdFallbackCopy = {
     "Anuncie no Boludeando",
   ],
   perWeek: "por semana",
-  ariaLabel: (weeklyPrice) => `Anuncie neste espaço por $${weeklyPrice} por semana`,
+  ariaLabel: (priceLabel) => `Anuncie neste espaço por ${priceLabel} por semana`,
   uploadIn2Min: "Suba seu anúncio em 2 minutos",
   wantToAdvertise: "Quero anunciar",
 };

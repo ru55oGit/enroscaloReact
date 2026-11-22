@@ -356,7 +356,7 @@ const Layout: React.FC<LayoutProps> = ({
             href="/privacidad"
             style={{ color: "inherit", textDecoration: "underline" }}
           >
-            Política de Privacidad
+            {t.privacyPolicyLink}
           </a>
         </Box>
       )}
@@ -515,7 +515,7 @@ const Layout: React.FC<LayoutProps> = ({
                 }}
               >
                 <ListItemText
-                  primary="Política de Privacidad"
+                  primary={t.privacyPolicyLink}
                   primaryTypographyProps={{
                     fontSize: 22,
                     fontWeight: 500,

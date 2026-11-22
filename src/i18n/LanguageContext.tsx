@@ -84,6 +84,20 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({
     localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
   };
 
+  // El <title>/<meta name="description"> de index.html quedan fijos en
+  // español (es lo único que ve un crawler que no espere a que React
+  // hidrate) — sin esto, alguien que entra con ?lang=en (ej. el landing de
+  // una campaña de ads en EE.UU.) seguía viendo la pestaña en español
+  // mientras jugaba, pese a que el resto de la UI sí cambiaba de idioma.
+  useEffect(() => {
+    if (!hasInitialized) return;
+    const t = translations[currentLanguage];
+    document.title = t.pageTitle;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", t.pageDescription);
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", t.pageTitle);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", t.pageDescription);
+  }, [currentLanguage, hasInitialized]);
+
   const contextValue: LanguageContextType = {
     currentLanguage,
     setLanguage,
