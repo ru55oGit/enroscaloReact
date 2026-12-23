@@ -44,10 +44,17 @@ function handleHubLinkClick() {
   track("select_content", { content_type: "cross_game", item_id: "boludeando_hub" });
 }
 
+// Card destacada: en inglés usa el rojo de la bandera de EE.UU. (Old Glory
+// Red #B31942), que acompaña al fondo azul; el resto de los idiomas
+// mantiene el salmón de siempre.
+const CARD_BG_BY_LANGUAGE: Record<string, string> = { en: "#B31942" };
+const CARD_BG_DEFAULT = "#eb6f62";
+
 export default function WelcomeScreen() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t, currentLanguage } = useLanguage();
+  const CARD_BG = CARD_BG_BY_LANGUAGE[currentLanguage] ?? CARD_BG_DEFAULT;
   // El idioma viaja hub→juego por query param al entrar; esto lo hace
   // viajar también juego→hub al volver, para que no se pierda si el
   // usuario lo cambió acá adentro.
@@ -334,7 +341,7 @@ export default function WelcomeScreen() {
           sx={{
             width: "100%",
             borderRadius: 6,
-            backgroundColor: "#eb6f62",
+            backgroundColor: CARD_BG,
             p: 2,
             boxShadow: "0 12px 24px rgba(0,0,0,0.18)",
           }}
