@@ -71,6 +71,19 @@ function headerFontSize(name: string): number {
   return Math.min(40, Math.floor(250 / (0.46 * name.length)));
 }
 
+// Fondo según idioma: es mantiene el rojo de siempre; en usa el azul de la
+// bandera de EE.UU. (Old Glory Blue #0A3161) y pt el verde de la bandera de
+// Brasil (#009C3B), de un tono más oscuro arriba al color de la bandera abajo.
+// Mismo criterio que el hub (games-boilerplate). Otros idiomas caen al rojo.
+const BACKGROUND_BY_LANGUAGE: Record<string, { from: string; to: string }> = {
+  es: { from: "#a34747", to: "#F44336" },
+  en: { from: "#061d3a", to: "#0A3161" },
+  pt: { from: "#005c23", to: "#009C3B" },
+};
+function languageBackground(lang: string) {
+  return BACKGROUND_BY_LANGUAGE[lang] ?? BACKGROUND_BY_LANGUAGE.es;
+}
+
 const Layout: React.FC<LayoutProps> = ({
   children,
   showFooter = true,
@@ -80,6 +93,11 @@ const Layout: React.FC<LayoutProps> = ({
   const location = useLocation();
   const navigate = useNavigate();
   const { t, currentLanguage, setLanguage, availableLanguages } = useLanguage();
+  const bg = languageBackground(currentLanguage);
+  // El body asoma en el overscroll de celular: que acompañe al idioma.
+  useEffect(() => {
+    document.body.style.backgroundColor = bg.from;
+  }, [bg.from]);
   const showHeader = location.pathname !== "/";
   const canvasRef = useRef<HTMLDivElement>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -166,7 +184,7 @@ const Layout: React.FC<LayoutProps> = ({
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
-        background: "linear-gradient(#a34747, #F44336)",
+        background: `linear-gradient(${bg.from}, ${bg.to})`,
         alignItems: "center",
         width: { md: "480px", xs: "100%" },
         margin: "0 auto",
@@ -376,7 +394,7 @@ const Layout: React.FC<LayoutProps> = ({
         PaperProps={{
           sx: {
             width: 280,
-            background: "linear-gradient(180deg, #c0392b 0%, #e74c3c 100%)",
+            background: `linear-gradient(180deg, ${bg.from} 0%, ${bg.to} 100%)`,
           },
         }}
       >
