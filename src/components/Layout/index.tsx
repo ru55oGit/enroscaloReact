@@ -64,6 +64,13 @@ const RAIN_EMOJIS = [
   "🌻",
 ];
 
+// Los nombres traducidos (ej. "Campo Minado de Palavras") son mucho más
+// largos que el original y a 40px en Lobster desbordan el header en celular.
+// Lobster mide ~0.46em por carácter; se achica para que entre en ~250px.
+function headerFontSize(name: string): number {
+  return Math.min(40, Math.floor(250 / (0.46 * name.length)));
+}
+
 const Layout: React.FC<LayoutProps> = ({
   children,
   showFooter = true,
@@ -288,7 +295,7 @@ const Layout: React.FC<LayoutProps> = ({
               top: "50%",
               transform: "translate(-50%, -50%)",
               fontFamily: "Lobster, cursive",
-              fontSize: 40,
+              fontSize: { xs: headerFontSize(t.appTitle), md: 40 },
               color: "#e74c3c",
               letterSpacing: 1,
               cursor: "pointer",
@@ -300,7 +307,7 @@ const Layout: React.FC<LayoutProps> = ({
             }}
             onClick={() => window.location.replace("/")}
           >
-            Enroscado
+            {t.appTitle}
           </Box>
           {headerRightText && (
             <Box
@@ -351,7 +358,7 @@ const Layout: React.FC<LayoutProps> = ({
             zIndex: 1,
           }}
         >
-          © {new Date().getFullYear()} Enroscado ·{" "}
+          © {new Date().getFullYear()} {t.appTitle} ·{" "}
           <a
             href="/privacidad"
             style={{ color: "inherit", textDecoration: "underline" }}
@@ -385,7 +392,7 @@ const Layout: React.FC<LayoutProps> = ({
               px: 2,
             }}
           >
-            Enroscado
+            {t.appTitle}
           </Box>
           <List>
             <ListItem disablePadding>

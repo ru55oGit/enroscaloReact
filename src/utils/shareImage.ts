@@ -40,6 +40,7 @@ export interface RoscoShareLabels {
   resultLow: string;
   ctaPhrase: string; // ej "¿Te animás?" — se le agrega " enroscado.com" acá
   streakLabel: (n: number) => string;
+  gameName: string; // nombre localizado: Enroscado / A-to-Z Showdown / Rosca do Alfabeto
 }
 
 function roundRectPath(
@@ -175,7 +176,7 @@ export async function buildRoscoResultPngFile(
   ctx.font = "bold 58px sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  const titlePart = "Enroscado";
+  const titlePart = labels.gameName;
   const numberPart = ` #${stats.gameNumber}`;
   const titleWidth = ctx.measureText(titlePart).width;
   const numberWidth = ctx.measureText(numberPart).width;
@@ -280,5 +281,5 @@ export function buildRoscoShareText(stats: RoscoShareStats, labels: RoscoShareLa
   if (stats.durationLabel) statsParts.push(stats.durationLabel);
   if (stats.streak) statsParts.push(labels.streakLabel(stats.streak));
 
-  return [`Enroscado #${stats.gameNumber}`, statsParts.join(" · ")].join("\n");
+  return [`${labels.gameName} #${stats.gameNumber}`, statsParts.join(" · ")].join("\n");
 }

@@ -577,6 +577,7 @@ const Game: React.FC = () => {
         resultLow: t.shareResultLow,
         ctaPhrase: t.shareCtaPhrase,
         streakLabel: t.shareStreakLabel,
+        gameName: t.appTitle,
       };
       const targetUrl = "https://www.enroscado.com";
       // Antes se adjuntaba la imagen directo con navigator.share({files:[...]})
@@ -594,7 +595,7 @@ const Game: React.FC = () => {
       const statusesParam = shareEntries.map((e) => (e.status === "correct" ? "c" : e.status === "wrong" ? "w" : "u")).join("");
       const shareLinkPayload = {
         domain: "www.enroscado.com",
-        game: "Enroscado",
+        game: t.appTitle,
         n: String(stats.gameNumber),
         hits: String(stats.hits),
         total: String(stats.total),
@@ -637,7 +638,7 @@ const Game: React.FC = () => {
       }
 
       const shareData: ShareData = {
-        title: "Enroscado",
+        title: t.appTitle,
         text: buildRoscoShareText(stats, shareLabels),
         url: shareUrl,
       };
